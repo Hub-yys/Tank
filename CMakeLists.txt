@@ -14,6 +14,12 @@ find_package(SFML REQUIRED COMPONENTS graphics window system)
 add_executable(${PROJECT_NAME} main.cpp
         tank/Tank.cpp
         tank/Tank.h
+        bullet/Bullet.cpp
+        bullet/Bullet.h
+        enemyTank/EnemyTank.h
+        enemyTank/EnemyTank.cpp
+        explosion/Explosion.cpp
+        explosion/Explosion.h
 ) # 将 main.cpp 替换为你的源文件
 
 # 链接 SFML 库，例如 SFML::Graphics 会自动包含 window 和 system 库

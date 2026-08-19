@@ -4,37 +4,70 @@
 #include <iostream>
 #include <SFML/Graphics.hpp>
 
-static int calAngle(sf::Vector2f vector1,sf::Vector2f vector2) {
+/**
+ *功能: 计算两个向量的夹角
+ *参数: sf::Vector2f sf::Vector2f
+ *返回: int
+ *作者: yys
+**/
+static int calAngle(sf::Vector2f vector1, sf::Vector2f vector2) {
     float angle = std::atan2(vector1.x * vector2.y - vector1.y * vector2.x,
-                                vector1.x * vector2.x + vector1.y * vector2.y) * 180 / 3.14159f;
+                             vector1.x * vector2.x + vector1.y * vector2.y) * 180 / 3.14159f;
     return static_cast<int>(angle);
 }
 
+/**
+ *功能: 防止坦克超过边界
+ *参数: param
+ *返回: return
+ *作者: yys
+**/
+void Tank::preOverBorder(sf::RenderWindow &window) {
+    if (position.x - scaledSize.x / 2.f < 0.f) position.x = scaledSize.x / 2.f; //左边界
+    if (position.x + scaledSize.x / 2.f > window.getSize().x)
+        position.x = window.getSize().x - scaledSize.x / 2.f; //右边界
+    if (position.y - scaledSize.y / 2.f < 0.f) position.y = scaledSize.y / 2.f; //上边界
+    if (position.y + scaledSize.y / 2.f > window.getSize().y)
+        position.y = window.getSize().y - scaledSize.y / 2.f; //下边界
+    tankSprite.setPosition(position);
+}
+
+
 Tank::Tank() {
-    const std::string& texturePath = "D:/CLionProject/Tank/img/tank_player.png";
-    if (!tankTexture.loadFromFile(texturePath)) {
-        std::cerr << "加载图片失败: " << texturePath << std::endl;
+    if (!tankTexture.loadFromFile(tankPath)) {
+        std::cerr << "加载图片失败: " << tankPath << std::endl;
     }
     tankSprite.setTexture(tankTexture); //设置坦克纹理
+    tankSprite.setScale(scale,scale);
     tankSprite.setPosition(position); //设置坦克初始位置
     tankSprite.setOrigin(tankTexture.getSize().x / 2.f, tankTexture.getSize().y / 2.f); //设置旋转中心为坦克的精灵的中心
-    direction = sf::Vector2f(0.f,-1.f); //设置坦克的初始方向 向上
+    scaledSize = sf::Vector2f(tankSprite.getGlobalBounds().width, tankSprite.getGlobalBounds().height); //设置缩放后的实际尺寸
+    direction = sf::Vector2f(0.f, -1.f); //设置坦克的初始方向 向上
 }
 
-void Tank::update(sf::Vector2f moveDirection) {
-    if (moveDirection != sf::Vector2f(0.f,0.f)) move(moveDirection);
+void Tank::update(sf::Vector2f moveDirection, sf::RenderWindow &window,float dateTime) {
+    if (moveDirection != sf::Vector2f(0.f, 0.f)) {
+        int angle = calAngle(direction, moveDirection); //计算2个向量的夹角
+        if (angle != 0) {
+            tankSprite.setRotation(tankSprite.getRotation() + angle); //旋转坦克
+            direction = moveDirection; //设置坦克的方向与按键一致
+        }else {
+            tankSprite.move(direction.x * moveSpeed * dateTime, direction.y * moveSpeed * dateTime); //移动坦克
+            position = tankSprite.getPosition();
+            preOverBorder(window);
+        }
+    }
 }
 
-void Tank::draw(sf::RenderWindow& window) {
+void Tank::draw(sf::RenderWindow &window) {
     window.draw(tankSprite);
 }
 
-void Tank::move(sf::Vector2f moveDirection) {
-    int angle = calAngle(direction,moveDirection); //计算2个向量的夹角
-    if (angle != 0) {
-        tankSprite.setRotation(tankSprite.getRotation() + angle); //旋转坦克
-        direction = moveDirection; //设置坦克的方向与按键一致
-    }
-    tankSprite.move(direction.x * moveSpeed * dateTime, direction.y * moveSpeed * dateTime); //移动坦克
+sf::Vector2f Tank::getTankDirection() {
+    return this->direction;
+}
+
+sf::Vector2f Tank::getTankPositon() {
+    return this->position;
 }
 
