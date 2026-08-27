@@ -9,16 +9,19 @@ private:
     std::vector<sf::Texture> frames;  // 所有帧
     int currentFrame = 0;
     float frameTimer = 0.f;
-    float frameDuration = 0.05f;      // 每帧显示时间（秒）
-    bool isActive = true;
-    const float scale = 10.f; //放大倍数
+    float frameDuration = 1.f;    // 每帧显示时间（秒）
+    bool isActive = true; //是否播放完毕
+    bool isStartPlay = false; //是否开始播放
+    const float scale = 5.f; //放大倍数
     sf::Vector2f scaledSize;  //缓存缩放后的实际尺寸
 
 public:
     Explosion();
     void setPosition(sf::Vector2f position);
-    void playAnimation(float deltaTime);
+    bool playAnimation(float deltaTime);
     void draw(sf::RenderWindow& window);
+    void startPlayAnimation();
+    void updateSpriteOrigin(); //把精灵锚点设到中心（与坦克一致，保证位置对齐）
 };
 
 

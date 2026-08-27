@@ -6,6 +6,7 @@ Bullet::Bullet() {
     if (!bulletTexture.loadFromFile(bulletPath)) {
         std::cerr << "加载图片失败: " << bulletPath << std::endl;
     }
+    state = true;
     bulletSprite.setTexture(bulletTexture); //设置坦克纹理
     bulletSprite.setScale(scale,scale);
 }
@@ -17,13 +18,18 @@ void Bullet::setBulletPosition(sf::Vector2f tankPosition) {
     bulletSprite.setPosition(tankPosition);
 }
 
-void Bullet::update(float dateTime) {
-    bulletSprite.move(bulletDirection.x * bulletSpeed * dateTime, bulletDirection.y * bulletSpeed * dateTime); //移动子弹
-    bulletPosition = bulletSprite.getPosition();
+void Bullet::update(float dateTime,sf::RenderWindow &window) {
+    if (state) {
+        bulletSprite.move(bulletDirection.x * bulletSpeed * dateTime, bulletDirection.y * bulletSpeed * dateTime); //移动子弹
+        bulletPosition = bulletSprite.getPosition();
+        if (isOverOfBounds(window)) {
+            state = false;
+        }
+    }
 }
 
 void Bullet::draw(sf::RenderWindow &window) {
-    window.draw(bulletSprite);
+    if (state) window.draw(bulletSprite);
 }
 
 bool Bullet::isOverOfBounds(sf::RenderWindow& window){
@@ -39,4 +45,13 @@ bool Bullet::isAtackTarget(sf::Sprite sprite1,sf::Sprite sprite2) {
 sf::Sprite Bullet::getBulletSprite() {
     return this->bulletSprite;
 }
+
+void Bullet::destroy() {
+    this->state = false;
+}
+
+bool Bullet::getBulletState(){
+    return this->state;
+}
+
 

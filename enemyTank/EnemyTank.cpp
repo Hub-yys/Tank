@@ -38,6 +38,7 @@ EnemyTank::EnemyTank() {
         std::cerr << "加载图片失败: " << enemyTankPath << std::endl;
     }
     enemyTankSprite.setTexture(enemyTankTexture); //设置坦克纹理
+    state = true;
     enemyTankSprite.setScale(scale, scale);
     enemyTankSprite.setPosition(enemyTankPosition); //设置坦克初始位置
     enemyTankSprite.setOrigin(enemyTankTexture.getSize().x / 2.f, enemyTankTexture.getSize().y / 2.f);
@@ -48,12 +49,12 @@ EnemyTank::EnemyTank() {
 }
 
 void EnemyTank::update(sf::Vector2f moveDirection, sf::RenderWindow &window, float dateTime) {
-    if (isAlive) {
+    if (state) {
     }
 }
 
 void EnemyTank::draw(sf::RenderWindow &window) {
-    if (isAlive) {
+    if (state) {
         window.draw(enemyTankSprite);
     }
 }
@@ -71,9 +72,10 @@ sf::Sprite EnemyTank::getEnemyTankSprite() {
 }
 
 void EnemyTank::destroy() {
-    isAlive = false;
+    state = false;
 }
 
-void EnemyTank::setEnemyTankAlive(bool b) {
-    isAlive = b;
+bool EnemyTank::getEnemyTankState() {
+    return this->state;
 }
+

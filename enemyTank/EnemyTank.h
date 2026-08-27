@@ -12,9 +12,9 @@ private:
     const float enemyTankSpeed = 2000.f; //坦克移动速度
     sf::Vector2f enemyTankPosition = {500.f,700.f}; //坦克的初始位置
     sf::Vector2f enemyTankDirection; //坦克的方向向量
+    bool state = false; //敌方坦克的状态 false:死亡 true:存活
     const float scale = 10.f; //放大倍数
     sf::Vector2f scaledSize;  //缓存缩放后的实际尺寸
-    bool isAlive = true;
 
 public:
     explicit EnemyTank(); //初始化坦克
@@ -25,8 +25,7 @@ public:
     sf::Vector2f getTankPositon();
     sf::Sprite getEnemyTankSprite();
     void destroy();
-    bool getEnemyTankAlive();
-    void setEnemyTankAlive(bool b);
+    bool getEnemyTankState();
 };
 
 

@@ -14,8 +14,11 @@ int main() {
     Explosion explosion;
     std::vector<Bullet> bullets;  //存放所有子弹
     sf::Vector2f moveDirection; //坦克的移动方向
-    const float dateTime = 0.033f; //设置帧率 120帧
+    sf::Clock clock; //帧计时器（真实帧间隔，秒）
     while (window.isOpen()) {
+        // 使用真实帧间隔而不是固定值：帧率越高固定 dt 会让动画/移动越快
+        float dateTime = clock.restart().asSeconds();
+        if (dateTime > 0.05f) dateTime = 0.05f;   // 卡顿时限制最大步长，避免爆炸/移动瞬间跳变
         sf::Event event{};
         while (window.pollEvent(event)) {
             if (event.type == sf::Event::Closed) window.close();
@@ -31,21 +34,21 @@ int main() {
             }
         }
         for (auto it = bullets.begin(); it != bullets.end();) {
-            it->update(dateTime); //更新子弹位置
-            if (it->isOverOfBounds(window)) { //判断子弹是否是超过边界
+            it->update(dateTime,window); //更新子弹位置
+            if (enemyTank.getEnemyTankState() && it->isAtackTarget(it->getBulletSprite(),enemyTank.getEnemyTankSprite())) {
                 enemyTank.destroy();
+                it->destroy();
+                explosion.setPosition(enemyTank.getTankPositon());
+                explosion.startPlayAnimation();
+            }
+            if (!it->getBulletState()) { //判断子弹的状态,死亡则销毁
                 it = bullets.erase(it); //销毁子弹
             }else {
                 ++it;
             }
-            if (enemyTank.getEnemyTankAlive() && it->isAtackTarget(it->getBulletSprite(),enemyTank.getEnemyTankSprite())) {
-                enemyTank.setEnemyTankAlive(false);
-                explosion.setPosition(enemyTank.getTankPositon());
-                explosion.playAnimation(dateTime);
-            }
-
         }
         playerTank.update(moveDirection, window,dateTime);
+        explosion.playAnimation(dateTime);
         window.clear();
         playerTank.draw(window);
         enemyTank.draw(window);
@@ -55,7 +58,6 @@ int main() {
         explosion.draw(window);
         moveDirection = sf::Vector2f(0.f, 0.f); //重置移动方向向量
         window.display();
-
     }
     return 0;
 }
