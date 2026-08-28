@@ -22,24 +22,24 @@ Explosion::Explosion() {
 }
 
 bool Explosion::playAnimation(float deltaTime) {
-    if (!isStartPlay) return isActive;
+    if (!isStartPlay) return isFinished;
     frameTimer += deltaTime;
     if (frameTimer >= frameDuration) {
         frameTimer = 0.f;
         currentFrame++;
         if (currentFrame >= static_cast<int>(frames.size())) {
-            isActive = true;        // 所有帧播放完毕
+            isFinished = true;        // 所有帧播放完毕
             isStartPlay = false;
-            return isActive;
+            return isFinished;
         }
         sprite.setTexture(frames[currentFrame]);
         updateSpriteOrigin();   // 各帧尺寸可能不同，换帧后重新对齐中心
     }
-    return isActive;
+    return isFinished;
 }
 
 void Explosion::draw(sf::RenderWindow &window) {
-    if (!isActive) {
+    if (!isFinished) {
         window.draw(sprite);
     }
 }
@@ -56,7 +56,7 @@ void Explosion::setPosition(sf::Vector2f position) {
 
 void Explosion::startPlayAnimation() {
     isStartPlay = true;
-    isActive = false;
+    isFinished = false;
     currentFrame = 0;      // 总是从第 1 帧开始（原代码 ++ 会导致跳帧/多次调用越界）
     frameTimer = 0.f;
     if (!frames.empty()) {

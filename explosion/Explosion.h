@@ -9,8 +9,8 @@ private:
     std::vector<sf::Texture> frames;  // 所有帧
     int currentFrame = 0;
     float frameTimer = 0.f;
-    float frameDuration = 1.f;    // 每帧显示时间（秒）
-    bool isActive = true; //是否播放完毕
+    float frameDuration = 0.15f;    // 每帧显示时间（秒）：原 1.f 太慢，2 帧爆炸要 2 秒
+    bool isFinished = true; //是否播放完毕
     bool isStartPlay = false; //是否开始播放
     const float scale = 5.f; //放大倍数
     sf::Vector2f scaledSize;  //缓存缩放后的实际尺寸

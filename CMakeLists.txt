@@ -20,6 +20,8 @@ add_executable(${PROJECT_NAME} main.cpp
         enemyTank/EnemyTank.cpp
         explosion/Explosion.cpp
         explosion/Explosion.h
+        enemyTank/NormalTank.cpp
+        enemyTank/NormalTank.h
 ) # 将 main.cpp 替换为你的源文件
 
 # 链接 SFML 库，例如 SFML::Graphics 会自动包含 window 和 system 库

@@ -8,7 +8,7 @@ class Tank;
 
 class Bullet {
 private:
-    float bulletSpeed = 2000.f; //子弹的移动速度
+    float bulletSpeed = 1000.f; //子弹的移动速度
     std::string bulletPath = "D:/CLionProject/Tank/img/bullet/bullet.png"; //子弹图片的绝对路径
     sf::Sprite bulletSprite; //子弹精灵
     sf::Texture bulletTexture; //子弹纹理

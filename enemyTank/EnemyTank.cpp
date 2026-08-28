@@ -1,6 +1,7 @@
 #include "EnemyTank.h"
 
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <SFML/Graphics.hpp>
 
@@ -34,8 +35,9 @@ void EnemyTank::preOverBorder(sf::RenderWindow &window) {
 
 
 EnemyTank::EnemyTank() {
-    if (!enemyTankTexture.loadFromFile(enemyTankPath)) {
-        std::cerr << "加载图片失败: " << enemyTankPath << std::endl;
+    std::string enemyPath = "D:/CLionProject/Tank/img/enemy/e1_0_0.png"; //默认加载
+    if (!enemyTankTexture.loadFromFile(enemyPath)) {
+        std::cerr << "加载图片失败: " << enemyPath << std::endl;
     }
     enemyTankSprite.setTexture(enemyTankTexture); //设置坦克纹理
     state = true;
@@ -48,9 +50,45 @@ EnemyTank::EnemyTank() {
     enemyTankDirection = sf::Vector2f(0.f, -1.f); //设置坦克的初始方向 向上
 }
 
-void EnemyTank::update(sf::Vector2f moveDirection, sf::RenderWindow &window, float dateTime) {
-    if (state) {
+void EnemyTank::update(sf::RenderWindow &window, float dateTime) {
+    if (!state) return;
+    // —— 移动 AI：定时随机更换方向（随机游走）——
+    moveTimer -= dateTime;
+    if (moveTimer <= 0.f) {
+        moveTimer = 1.5f + static_cast<float>(rand() % 20) / 10.f;   // 1.5 ~ 3.5 秒换一次方向
+        setRandomDirection();
     }
+    // 移动
+    sf::Vector2f oldPos = enemyTankPosition;
+    enemyTankPosition += enemyTankDirection * enemyTankSpeed * dateTime;
+    preOverBorder(window);   // 限制在窗口内（内部会 setPosition）
+    // 撞到边界（位置被钳制住没有移动）→ 立即换方向，避免卡在墙边
+    if (std::fabs(enemyTankPosition.x - oldPos.x) < 0.01f &&
+        std::fabs(enemyTankPosition.y - oldPos.y) < 0.01f) {
+        setRandomDirection();
+    }
+}
+
+void EnemyTank::setRandomDirection() {
+    switch (rand() % 4) {
+        case 0:  enemyTankDirection = {0.f, -1.f}; break;   // 上
+        case 1:  enemyTankDirection = {0.f, 1.f};  break;   // 下
+        case 2:  enemyTankDirection = {-1.f, 0.f}; break;   // 左
+        default: enemyTankDirection = {1.f, 0.f};  break;   // 右
+    }
+    // 坦克纹理朝上，SFML 顺时针旋转：上=0° 右=90° 下=180° 左=270°
+    float angle = std::atan2(enemyTankDirection.y, enemyTankDirection.x) * 180.f / 3.14159f + 90.f;
+    enemyTankSprite.setRotation(angle);
+}
+
+bool EnemyTank::shouldShoot(float dateTime) {
+    if (!state) return false;
+    shootTimer -= dateTime;
+    if (shootTimer <= 0.f) {
+        shootTimer = 1.5f + static_cast<float>(rand() % 20) / 10.f;   // 1.5 ~ 3.5 秒发射一颗
+        return true;
+    }
+    return false;
 }
 
 void EnemyTank::draw(sf::RenderWindow &window) {
@@ -77,5 +115,14 @@ void EnemyTank::destroy() {
 
 bool EnemyTank::getEnemyTankState() {
     return this->state;
+}
+
+int EnemyTank::getHealth() {
+    return this->health;
+}
+
+void EnemyTank::setHealth(int reduce) {
+    if (health > 0) health = health - reduce;
+    if (health <= 0 && state) destroy();
 }
 

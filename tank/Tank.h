@@ -9,7 +9,7 @@ private:
     sf::Sprite tankSprite; //坦克精灵
     sf::Texture tankTexture; //坦克纹理
     std::string tankPath = "D:/CLionProject/Tank/img/player/p1/p1_0_0.png"; //坦克图片的绝对路径
-    const float moveSpeed = 40000.f; //坦克移动速度
+    const float moveSpeed = 500.f; //坦克移动速度
     sf::Vector2f position = {200.f,200.f}; //坦克的初始位置
     sf::Vector2f direction; //坦克的方向向量
     const float scale = 10.f; //放大倍数
