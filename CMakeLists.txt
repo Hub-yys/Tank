@@ -22,10 +22,14 @@ add_executable(${PROJECT_NAME} main.cpp
         explosion/Explosion.h
         enemyTank/NormalTank.cpp
         enemyTank/NormalTank.h
+        common/GameConfig.h
 ) # 将 main.cpp 替换为你的源文件
 
 # 链接 SFML 库，例如 SFML::Graphics 会自动包含 window 和 system 库
 target_link_libraries(${PROJECT_NAME} PRIVATE sfml-graphics sfml-window sfml-system)
+
+# 把项目根目录加入头文件搜索路径，使各子目录里的 #include "common/xxx.h" 都能找到
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR})
 
 # 复制 SFML 的 .dll 文件到可执行文件输出目录
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD

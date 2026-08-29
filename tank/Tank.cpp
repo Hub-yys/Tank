@@ -4,6 +4,8 @@
 #include <iostream>
 #include <SFML/Graphics.hpp>
 
+#include "common/GameConfig.h"
+
 /**
  *功能: 计算两个向量的夹角
  *参数: sf::Vector2f sf::Vector2f
@@ -16,19 +18,16 @@ static int calAngle(sf::Vector2f vector1, sf::Vector2f vector2) {
     return static_cast<int>(angle);
 }
 
-/**
- *功能: 防止坦克超过边界
- *参数: param
- *返回: return
- *作者: yys
-**/
 void Tank::preOverBorder(sf::RenderWindow &window) {
-    if (position.x - scaledSize.x / 2.f < 0.f) position.x = scaledSize.x / 2.f; //左边界
-    if (position.x + scaledSize.x / 2.f > window.getSize().x)
-        position.x = window.getSize().x - scaledSize.x / 2.f; //右边界
-    if (position.y - scaledSize.y / 2.f < 0.f) position.y = scaledSize.y / 2.f; //上边界
-    if (position.y + scaledSize.y / 2.f > window.getSize().y)
-        position.y = window.getSize().y - scaledSize.y / 2.f; //下边界
+    // 以边框内沿为边界，坦克不能越过黄色边框
+    if (position.x - scaledSize.x / 2.f < GameConfig::BORDER_THICKNESS)
+        position.x = GameConfig::BORDER_THICKNESS + scaledSize.x / 2.f; //左边界
+    if (position.x + scaledSize.x / 2.f > static_cast<float>(window.getSize().x) - GameConfig::BORDER_THICKNESS)
+        position.x = static_cast<float>(window.getSize().x) - GameConfig::BORDER_THICKNESS - scaledSize.x / 2.f; //右边界
+    if (position.y - scaledSize.y / 2.f < GameConfig::BORDER_THICKNESS)
+        position.y = GameConfig::BORDER_THICKNESS + scaledSize.y / 2.f; //上边界
+    if (position.y + scaledSize.y / 2.f > static_cast<float>(window.getSize().y) - GameConfig::BORDER_THICKNESS)
+        position.y = static_cast<float>(window.getSize().y) - GameConfig::BORDER_THICKNESS - scaledSize.y / 2.f; //下边界
     tankSprite.setPosition(position);
 }
 
@@ -69,5 +68,14 @@ sf::Vector2f Tank::getTankDirection() {
 
 sf::Vector2f Tank::getTankPositon() {
     return this->position;
+}
+
+sf::FloatRect Tank::getTankBounds() const {
+    return tankSprite.getGlobalBounds();
+}
+
+void Tank::setTankPosition(sf::Vector2f newPos) {
+    position = newPos;
+    tankSprite.setPosition(newPos);
 }
 
