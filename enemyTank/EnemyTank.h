@@ -120,6 +120,14 @@ public:
     void destroy();
 
     /**
+     *功能: 直接设置敌方坦克的位置（碰撞回退/指定出生点时用，与精灵同步）
+     *参数: newPos 新的位置坐标
+     *返回: void
+     *作者: yys
+    **/
+    void setTankPosition(sf::Vector2f newPos);
+
+    /**
      *功能: 获取敌方坦克的存活状态
      *参数: 无
      *返回: bool true:存活 false:死亡

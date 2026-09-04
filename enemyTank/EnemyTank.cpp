@@ -137,6 +137,11 @@ void EnemyTank::destroy() {
     state = false;
 }
 
+void EnemyTank::setTankPosition(sf::Vector2f newPos) {
+    enemyTankPosition = newPos;
+    enemyTankSprite.setPosition(enemyTankPosition);
+}
+
 bool EnemyTank::getEnemyTankState() {
     return this->state;
 }

@@ -23,10 +23,18 @@ add_executable(${PROJECT_NAME} main.cpp
         enemyTank/NormalTank.cpp
         enemyTank/NormalTank.h
         common/GameConfig.h
+        map/Map.cpp
+        map/Map.h
+        ui/Menu.cpp
+        ui/Menu.h
+        ui/TextTexture.cpp
+        ui/TextTexture.h
 ) # 将 main.cpp 替换为你的源文件
 
 # 链接 SFML 库，例如 SFML::Graphics 会自动包含 window 和 system 库
-target_link_libraries(${PROJECT_NAME} PRIVATE sfml-graphics sfml-window sfml-system)
+# gdiplus：菜单中文文字用 Windows GDI+ 渲染（SFML 渲染中文字形有缺陷，
+# 无论 2.6 还是 3.1 在本机都显示方块，GDI+ 是可靠方案）
+target_link_libraries(${PROJECT_NAME} PRIVATE sfml-graphics sfml-window sfml-system gdiplus)
 
 # 把项目根目录加入头文件搜索路径，使各子目录里的 #include "common/xxx.h" 都能找到
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR})
@@ -37,4 +45,15 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         "D:/C++ Repository/SFML-2.6.1/bin"
         $<TARGET_FILE_DIR:${PROJECT_NAME}>
         COMMENT "Copying SFML DLLs to output directory"
+)
+
+# 复制 GCC 运行时 DLL（SFML 2.6.1 是 GCC 13.1 构建的，需要配套的
+# libstdc++ 导出符号；CLion 2026.2.1 自带 GCC 15.2 运行时满足要求）
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "D:/CLion 2026.2.1/bin/mingw/bin/libstdc++-6.dll"
+        "D:/CLion 2026.2.1/bin/mingw/bin/libgcc_s_seh-1.dll"
+        "D:/CLion 2026.2.1/bin/mingw/bin/libwinpthread-1.dll"
+        $<TARGET_FILE_DIR:${PROJECT_NAME}>
+        COMMENT "Copying GCC runtime DLLs to output directory"
 )
