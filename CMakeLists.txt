@@ -25,8 +25,20 @@ add_executable(${PROJECT_NAME} main.cpp
         common/GameConfig.h
         map/Map.cpp
         map/Map.h
+        map/MapFile.cpp
+        map/MapFile.h
         ui/Menu.cpp
         ui/Menu.h
+        ui/GameOver.cpp
+        ui/GameOver.h
+        ui/Sidebar.cpp
+        ui/Sidebar.h
+        ui/Toast.cpp
+        ui/Toast.h
+        ui/MapEditor.cpp
+        ui/MapEditor.h
+        ui/MapSelect.cpp
+        ui/MapSelect.h
         ui/TextTexture.cpp
         ui/TextTexture.h
 ) # 将 main.cpp 替换为你的源文件

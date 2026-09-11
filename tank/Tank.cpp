@@ -19,15 +19,18 @@ static int calAngle(sf::Vector2f vector1, sf::Vector2f vector2) {
 }
 
 void Tank::preOverBorder(sf::RenderWindow &window) {
-    // 以边框内沿为边界，坦克不能越过黄色边框
+    // 以边框内沿为边界，坦克不能越过黄色边框。
+    // 边界用场地的宽高（GameConfig::FIELD_*）而不是窗口宽高：
+    // 窗口右侧还有信息栏，用窗口宽度会把坦克放进信息栏里
+    (void) window; // 边界与窗口无关，保留参数是为了不改动调用方
     if (position.x - scaledSize.x / 2.f < GameConfig::BORDER_THICKNESS)
         position.x = GameConfig::BORDER_THICKNESS + scaledSize.x / 2.f; //左边界
-    if (position.x + scaledSize.x / 2.f > static_cast<float>(window.getSize().x) - GameConfig::BORDER_THICKNESS)
-        position.x = static_cast<float>(window.getSize().x) - GameConfig::BORDER_THICKNESS - scaledSize.x / 2.f; //右边界
+    if (position.x + scaledSize.x / 2.f > GameConfig::FIELD_WIDTH - GameConfig::BORDER_THICKNESS)
+        position.x = GameConfig::FIELD_WIDTH - GameConfig::BORDER_THICKNESS - scaledSize.x / 2.f; //右边界
     if (position.y - scaledSize.y / 2.f < GameConfig::BORDER_THICKNESS)
         position.y = GameConfig::BORDER_THICKNESS + scaledSize.y / 2.f; //上边界
-    if (position.y + scaledSize.y / 2.f > static_cast<float>(window.getSize().y) - GameConfig::BORDER_THICKNESS)
-        position.y = static_cast<float>(window.getSize().y) - GameConfig::BORDER_THICKNESS - scaledSize.y / 2.f; //下边界
+    if (position.y + scaledSize.y / 2.f > GameConfig::FIELD_HEIGHT - GameConfig::BORDER_THICKNESS)
+        position.y = GameConfig::FIELD_HEIGHT - GameConfig::BORDER_THICKNESS - scaledSize.y / 2.f; //下边界
     tankSprite.setPosition(position);
 }
 
@@ -77,5 +80,18 @@ sf::FloatRect Tank::getTankBounds() const {
 void Tank::setTankPosition(sf::Vector2f newPos) {
     position = newPos;
     tankSprite.setPosition(newPos);
+}
+
+int Tank::getHealth() {
+    return this->health;
+}
+
+void Tank::setHealth(int reduce) {
+    if (health > 0) health -= reduce;
+    if (health < 0) health = 0; // 最低为 0，不出现负数
+}
+
+bool Tank::isAlive() {
+    return this->health > 0;
 }
 

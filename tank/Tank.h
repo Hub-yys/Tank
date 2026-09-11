@@ -14,6 +14,7 @@ private:
     sf::Vector2f direction; //坦克的方向向量
     const float scale = 10.f; //放大倍数
     sf::Vector2f scaledSize;  //缓存缩放后的实际尺寸
+    int health = 3; //生命值（初始 3，被敌方子弹命中一次扣 1）
 
 public:
     /**
@@ -79,6 +80,30 @@ public:
      *作者: yys
     **/
     void setTankPosition(sf::Vector2f newPos);
+
+    /**
+     *功能: 获取玩家坦克当前生命值
+     *参数: 无
+     *返回: int 剩余生命值
+     *作者: yys
+    **/
+    int getHealth();
+
+    /**
+     *功能: 扣除生命值（被敌方子弹命中一次扣 1 点，最低扣到 0）
+     *参数: reduce 本次扣除的生命值
+     *返回: void
+     *作者: yys
+    **/
+    void setHealth(int reduce);
+
+    /**
+     *功能: 玩家坦克是否还存活（生命值 > 0）
+     *参数: 无
+     *返回: bool true=存活
+     *作者: yys
+    **/
+    bool isAlive();
 };
 
 

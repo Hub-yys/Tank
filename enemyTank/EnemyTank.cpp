@@ -27,15 +27,18 @@ static int calAngle(sf::Vector2f vector1, sf::Vector2f vector2) {
  *作者: yys
 **/
 void EnemyTank::preOverBorder(sf::RenderWindow &window) {
-    // 以边框内沿为边界，敌方坦克不能越过黄色边框
+    // 以边框内沿为边界，敌方坦克不能越过黄色边框。
+    // 边界同样用场地的宽高（GameConfig::FIELD_*）：窗口右侧是信息栏，
+    // 若用窗口宽度钳制，敌方坦克会跑到信息栏里
+    (void) window; // 边界与窗口无关，保留参数是为了不改动调用方
     if (enemyTankPosition.x - scaledSize.x / 2.f < GameConfig::BORDER_THICKNESS)
         enemyTankPosition.x = GameConfig::BORDER_THICKNESS + scaledSize.x / 2.f; //左边界
-    if (enemyTankPosition.x + scaledSize.x / 2.f > static_cast<float>(window.getSize().x) - GameConfig::BORDER_THICKNESS)
-        enemyTankPosition.x = static_cast<float>(window.getSize().x) - GameConfig::BORDER_THICKNESS - scaledSize.x / 2.f; //右边界
+    if (enemyTankPosition.x + scaledSize.x / 2.f > GameConfig::FIELD_WIDTH - GameConfig::BORDER_THICKNESS)
+        enemyTankPosition.x = GameConfig::FIELD_WIDTH - GameConfig::BORDER_THICKNESS - scaledSize.x / 2.f; //右边界
     if (enemyTankPosition.y - scaledSize.y / 2.f < GameConfig::BORDER_THICKNESS)
         enemyTankPosition.y = GameConfig::BORDER_THICKNESS + scaledSize.y / 2.f; //上边界
-    if (enemyTankPosition.y + scaledSize.y / 2.f > static_cast<float>(window.getSize().y) - GameConfig::BORDER_THICKNESS)
-        enemyTankPosition.y = static_cast<float>(window.getSize().y) - GameConfig::BORDER_THICKNESS - scaledSize.y / 2.f; //下边界
+    if (enemyTankPosition.y + scaledSize.y / 2.f > GameConfig::FIELD_HEIGHT - GameConfig::BORDER_THICKNESS)
+        enemyTankPosition.y = GameConfig::FIELD_HEIGHT - GameConfig::BORDER_THICKNESS - scaledSize.y / 2.f; //下边界
     enemyTankSprite.setPosition(enemyTankPosition);
 }
 
@@ -153,6 +156,26 @@ int EnemyTank::getHealth() {
 void EnemyTank::setHealth(int reduce) {
     if (health > 0) health = health - reduce;
     if (health <= 0 && state) destroy();
+}
+
+void EnemyTank::setTankKind(TankKind k) {
+    kind = k;
+}
+
+EnemyTank::TankKind EnemyTank::getTankKind() const {
+    return kind;
+}
+
+int EnemyTank::getScoreValue() const {
+    // —— 击杀得分表：普通 100 / 精英 300 / 首领 500 ——
+    // 目前只刷普通坦克，所以实战中每击毁一只加 100 分；
+    // 精英/首领坦克接入后（构造完调用 setTankKind）这里自动生效
+    switch (kind) {
+        case TankKind::Elite: return 300; // 精英坦克
+        case TankKind::Boss:  return 500; // 首领坦克
+        case TankKind::Normal:
+        default:              return 100; // 普通坦克
+    }
 }
 
 void EnemyTank::pushBy(sf::Vector2f offset, sf::RenderWindow& window) {

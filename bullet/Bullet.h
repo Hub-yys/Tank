@@ -117,6 +117,14 @@ public:
     sf::Sprite getBulletSprite();
 
     /**
+     *功能: 获取子弹的飞行方向（命中地图砖块时用来判断打掉哪半边）
+     *参数: 无
+     *返回: sf::Vector2f 方向向量（轴对齐：上下左右）
+     *作者: yys
+    **/
+    sf::Vector2f getBulletDirection();
+
+    /**
      *功能: 销毁子弹（状态置为死亡，死亡后不再更新/绘制）
      *参数: 无
      *返回: void

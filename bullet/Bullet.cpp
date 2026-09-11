@@ -94,11 +94,13 @@ void Bullet::draw(sf::RenderWindow &window) {
 
 bool Bullet::isOverOfBounds(sf::RenderWindow& window){
     float margin = 10.f;  // 边界容差
-    // 以边框内沿为边界：子弹飞出黄色边框（带容差）即销毁
+    // 以边框内沿为边界：子弹飞出黄色边框（带容差）即销毁。
+    // 边界用场地宽高（GameConfig::FIELD_*），窗口右侧的信息栏不是可打区域
+    (void) window; // 边界与窗口无关，保留参数是为了不改动调用方
     float left   = GameConfig::BORDER_THICKNESS - margin;
-    float right  = static_cast<float>(window.getSize().x) - GameConfig::BORDER_THICKNESS + margin;
+    float right  = GameConfig::FIELD_WIDTH - GameConfig::BORDER_THICKNESS + margin;
     float top    = GameConfig::BORDER_THICKNESS - margin;
-    float bottom = static_cast<float>(window.getSize().y) - GameConfig::BORDER_THICKNESS + margin;
+    float bottom = GameConfig::FIELD_HEIGHT - GameConfig::BORDER_THICKNESS + margin;
     return bulletPosition.x < left || bulletPosition.x > right
         || bulletPosition.y < top  || bulletPosition.y > bottom;
 }
@@ -109,6 +111,10 @@ bool Bullet::isAtackTarget(sf::Sprite sprite1,sf::Sprite sprite2) {
 
 sf::Sprite Bullet::getBulletSprite() {
     return this->bulletSprite;
+}
+
+sf::Vector2f Bullet::getBulletDirection() {
+    return this->bulletDirection;
 }
 
 void Bullet::destroy() {

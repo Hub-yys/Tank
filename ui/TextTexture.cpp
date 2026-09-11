@@ -24,8 +24,12 @@ namespace {
         if (s.empty()) return L"";
         const int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, nullptr, 0);
         if (n <= 1) return L"";
-        std::wstring w(static_cast<size_t>(n - 1), 0);
+        // 注意：必须按 n 个宽字符准备缓冲区 —— MultiByteToWideChar 会把结尾的 '\0'
+        // 一起写进去。原来只留 n-1 个位置，最后那个 '\0' 写到缓冲区外面，
+        // 会踩坏调用方的栈（曾导致"加载地图后 vector 内容莫名变空"这类诡异现象）
+        std::wstring w(static_cast<size_t>(n), L'\0');
         MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, &w[0], n);
+        w.resize(static_cast<size_t>(n - 1)); // 去掉结尾的 '\0'
         return w;
     }
 

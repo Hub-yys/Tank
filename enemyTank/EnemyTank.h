@@ -8,6 +8,14 @@
 
 class EnemyTank {
 
+public:
+    // —— 敌方坦克类型（决定击杀得分）——
+    //    普通坦克 100 分 / 精英坦克 300 分 / 首领坦克 500 分（见 getScoreValue）
+    //    目前只做了普通坦克（e1/e2/e3 三种外观），精英/首领的贴图与属性还没加，
+    //    所以刷新出来的都是普通坦克；以后新增类型时只要构造后调 setTankKind()，
+    //    main.cpp 里的加分逻辑不用改
+    enum class TankKind { Normal, Elite, Boss };
+
 // 改为 protected：子类（NormalTank 等）需要访问精灵、纹理、位置才能换贴图
 protected:
     sf::Sprite enemyTankSprite; //敌方坦克精灵
@@ -21,6 +29,7 @@ protected:
     float moveTimer = 0.f;    //换方向计时器（随机游走 AI）
     float shootTimer = 2.f;   //攻击频率
     int health = 3; //生命值
+    TankKind kind = TankKind::Normal; //坦克类型（默认普通，决定击杀得分）
 
     /**
      *功能: 用指定贴图与初始位置初始化坦克（供子类调用）
@@ -158,6 +167,30 @@ public:
      *作者: yys
     **/
     void setHealth(int reduce);
+
+    /**
+     *功能: 设置敌方坦克类型（普通/精英/首领，决定击杀得分）
+     *参数: k 坦克类型
+     *返回: void
+     *作者: yys
+    **/
+    void setTankKind(TankKind k);
+
+    /**
+     *功能: 获取敌方坦克类型
+     *参数: 无
+     *返回: TankKind 坦克类型
+     *作者: yys
+    **/
+    TankKind getTankKind() const;
+
+    /**
+     *功能: 击杀得分表：普通坦克 100 分，精英坦克 300 分，首领坦克 500 分
+     *参数: 无
+     *返回: int 击毁这只坦克应加的分数
+     *作者: yys
+    **/
+    int getScoreValue() const;
 
     /**
      *功能: 按偏移量推开敌方坦克（碰撞分离用，推开后仍会钳制在窗口边框内）

@@ -16,27 +16,44 @@ float Menu::getItemCenterY(size_t i) const {
     return itemFirstY() + static_cast<float>(i) * itemStepY();
 }
 
-Menu::Menu() {
-    // —— 6 个菜单项：除"开始游戏"外其余功能暂未开放 ——
-    items = {
-            {"开始游戏", true},
-            {"继续游戏", false},
-            {"地图编辑", false},
-            {"关卡设计", false},
-            {"操作说明", false},
-            {"设置",     false},
+Menu::Config Menu::mainMenuConfig() {
+    Config cfg;
+    cfg.title = "坦克大战";
+    cfg.subtitle = "TANK WAR";
+    cfg.controlHint = "↑↓ / W S 选择    鼠标悬停选中    回车 / 空格 / 左键 确认    Esc 退出";
+    // 除"开始游戏""地图编辑""退出游戏"外，其余功能暂未开放
+    cfg.items = {
+            {"开始游戏", START_GAME},
+            {"继续游戏", NONE},
+            {"地图编辑", MAP_EDITOR},
+            {"关卡设计", NONE},
+            {"操作说明", NONE},
+            {"设置",     NONE},
+            {"退出游戏", EXIT},
     };
+    return cfg;
+}
 
+Menu::Menu() : Menu(mainMenuConfig()) {
+}
+
+Menu::Menu(Config cfg) : config(std::move(cfg)) {
+    build();
+}
+
+void Menu::build() {
     // —— 大标题：红色，致敬经典坦克大战标题风格（黑底红字）——
-    titleTexture = makeTextTexture("坦克大战", 130, sf::Color(232, 60, 50));
+    titleTexture = makeTextTexture(config.title, 130, sf::Color(232, 60, 50));
 
     // —— 英文副标题 ——
-    subtitleTexture = makeTextTexture("TANK WAR", 36, sf::Color(180, 180, 180));
+    subtitleTexture = makeTextTexture(config.subtitle, 36, sf::Color(180, 180, 180));
 
-    // —— 6 个菜单项：未选中白色 / 选中红色 + ">" 前缀（字号略大）——
+    // —— 菜单项：未选中白色 / 选中红色 + ">" 前缀（字号略大）——
     const sf::Color itemColor(220, 220, 220);
     const sf::Color selectedColor(232, 60, 50);
-    for (const auto& item : items) {
+    itemTextures.clear();
+    itemSelectedTextures.clear();
+    for (const auto& item : config.items) {
         itemTextures.push_back(makeTextTexture(item.text, 50, itemColor));
         itemSelectedTextures.push_back(makeTextTexture("> " + item.text, 56, selectedColor));
     }
@@ -54,10 +71,12 @@ Menu::Menu() {
     hintTexture = makeTextTexture("", 34, sf::Color(255, 150, 80));
 
     // —— 底部操作说明 ——
-    controlHintTexture = makeTextTexture("↑↓ / W S 选择    鼠标悬停选中    回车 / 空格 / 左键 确认    Esc 退出", 28, sf::Color(150, 150, 150));
+    controlHintTexture = makeTextTexture(config.controlHint, 28, sf::Color(150, 150, 150));
 }
 
 int Menu::run(sf::RenderWindow& window) {
+    if (config.items.empty()) return EXIT;
+
     sf::Clock clock; // 菜单自身的帧计时器
     while (window.isOpen()) {
         float dateTime = clock.restart().asSeconds();
@@ -72,15 +91,16 @@ int Menu::run(sf::RenderWindow& window) {
             }
             if (event.type == sf::Event::KeyPressed) {
                 if (event.key.code == sf::Keyboard::Up || event.key.code == sf::Keyboard::W) {
-                    selectedIndex = (selectedIndex - 1 + static_cast<int>(items.size())) % static_cast<int>(items.size());
+                    selectedIndex = (selectedIndex - 1 + static_cast<int>(config.items.size())) %
+                                    static_cast<int>(config.items.size());
                 } else if (event.key.code == sf::Keyboard::Down || event.key.code == sf::Keyboard::S) {
-                    selectedIndex = (selectedIndex + 1) % static_cast<int>(items.size());
+                    selectedIndex = (selectedIndex + 1) % static_cast<int>(config.items.size());
                 } else if (event.key.code == sf::Keyboard::Enter || event.key.code == sf::Keyboard::Space) {
-                    if (items[selectedIndex].enabled) {
-                        return START_GAME; // 只有"开始游戏"可进入
+                    if (config.items[selectedIndex].action != NONE) {
+                        return config.items[selectedIndex].action; // 已实现的功能
                     }
                     // 未开放功能：显示提示，不退出菜单
-                    hintText = "「" + items[selectedIndex].text + "」功能暂未开放";
+                    hintText = "「" + config.items[selectedIndex].text + "」功能暂未开放";
                     hintTimer = 1.5f;
                 } else if (event.key.code == sf::Keyboard::Escape) {
                     window.close();
@@ -93,8 +113,8 @@ int Menu::run(sf::RenderWindow& window) {
                 for (size_t i = 0; i < itemHitRects.size(); ++i) {
                     if (itemHitRects[i].contains(m)) {
                         selectedIndex = static_cast<int>(i);
-                        if (items[i].enabled) return START_GAME;
-                        hintText = "「" + items[i].text + "」功能暂未开放";
+                        if (config.items[i].action != NONE) return config.items[i].action;
+                        hintText = "「" + config.items[i].text + "」功能暂未开放";
                         hintTimer = 1.5f;
                         break;
                     }
@@ -123,7 +143,7 @@ int Menu::run(sf::RenderWindow& window) {
         draw(window);
         window.display();
     }
-    return EXIT; // 窗口被关闭则退出程序
+    return EXIT; // 窗口被关闭则退出
 }
 
 void Menu::draw(sf::RenderWindow& window) {
@@ -149,7 +169,9 @@ void Menu::draw(sf::RenderWindow& window) {
 
 void Menu::drawCentered(sf::RenderWindow& window, const sf::Texture& texture, float centerX, float centerY) {
     if (texture.getSize().x == 0 || texture.getSize().y == 0) return; // 纹理生成失败则跳过
-    sprite.setTexture(texture);
+    // resetRect=true：同一个精灵反复换纹理时必须重置纹理矩形，
+    // 否则会沿用上一张纹理的宽高（字号不同的菜单项会画错大小）
+    sprite.setTexture(texture, true);
     const sf::Vector2u size = texture.getSize();
     sprite.setOrigin(sf::Vector2f(static_cast<float>(size.x) / 2.f, static_cast<float>(size.y) / 2.f));
     sprite.setPosition(sf::Vector2f(centerX, centerY));

@@ -6,41 +6,72 @@
 #include <vector>
 
 /**
- * 功能: 游戏开始菜单（极简风格）：黑底 + 红色大标题 + 白色菜单项，
+ * 功能: 通用列表菜单（极简风格）：黑底 + 红色大标题 + 白色菜单项，
  *       文字用 GDI+ 渲染成纹理（见 TextTexture.h），精灵绘制。
  *       ↑↓/WS 移动选择，鼠标悬停选中，Enter/Space/左键点击确认，
- *       Esc 或关闭窗口退出程序
+ *       Esc 或关闭窗口返回 EXIT。
+ *
+ *       菜单项与返回值由 Config 决定，所以同一套代码既能做主菜单，
+ *       也能做「地图编辑」的二级菜单（新建地图 / 修改地图 / 返回主菜单）
  * 作者: yys
  */
 class Menu {
 
 public:
-    // 菜单返回值：START_GAME=开始游戏；EXIT=关闭窗口/按 Esc 退出程序
-    enum Action { START_GAME = 0, EXIT = -1 };
+    // 菜单返回值：START_GAME=开始游戏；MAP_EDITOR=进入地图编辑；
+    // EXIT=退出（主菜单里=退出程序，二级菜单里=返回上一级）；
+    // NONE 只用于菜单项自身标记"功能暂未开放"，不会作为 run() 的返回值
+    enum Action { EXIT = -1, NONE = -2, START_GAME = 0, MAP_EDITOR = 1 };
+
+    // 菜单项：显示文本 + 选中后返回的动作值
+    struct Item {
+        std::string text;
+        int action;
+    };
+
+    // 菜单外观与内容配置
+    struct Config {
+        std::string title = "坦克大战";
+        std::string subtitle = "TANK WAR";
+        std::string controlHint = "↑↓ / W S 选择    鼠标悬停选中    回车 / 空格 / 左键 确认    Esc 退出";
+        std::vector<Item> items;
+    };
 
     /**
-     * 功能: 初始化菜单：把标题/菜单项/提示等全部文字渲染成纹理
+     * 功能: 构造默认主菜单（开始游戏 / 继续游戏 / 地图编辑 / 关卡设计 /
+     *       操作说明 / 设置 / 退出游戏）
      * 参数: 无
      * 返回: 无
      * 作者: yys
     **/
-    explicit Menu();
+    Menu();
 
     /**
-     * 功能: 运行菜单循环（阻塞，直到玩家选择"开始游戏"或关闭窗口）
+     * 功能: 用给定配置构造菜单（标题/菜单项/底部操作提示都可自定义）
+     * 参数: config 菜单配置
+     * 返回: 无
+     * 作者: yys
+    **/
+    explicit Menu(Config config);
+
+    /**
+     * 功能: 运行菜单循环（阻塞，直到玩家选中某项 / 按 Esc / 关闭窗口）
      * 参数: window 目标窗口
-     * 返回: Action START_GAME=进入游戏；EXIT=退出程序
+     * 返回: int 选中项的动作值（见 Action）
      * 作者: yys
     **/
     int run(sf::RenderWindow& window);
 
-private:
-    struct Item {
-        std::string text; // 菜单项显示文本（UTF-8）
-        bool enabled;     // true=可进入的功能；false=暂未开放（选中时仅提示）
-    };
+    /**
+     * 功能: 取默认主菜单配置
+     * 参数: 无
+     * 返回: Config 主菜单配置
+     * 作者: yys
+    **/
+    static Config mainMenuConfig();
 
-    std::vector<Item> items;         // 6 个菜单项
+private:
+    Config config;                   // 菜单配置（标题/菜单项/底部提示）
     int selectedIndex = 0;           // 当前选中的菜单项下标
     float hintTimer = 0.f;           // 底部提示文字的剩余显示时间（秒）
     std::string hintText;            // 底部提示文字内容
@@ -54,6 +85,14 @@ private:
     sf::Texture hintTexture;         // 底部提示文字（按需生成）
     sf::Texture controlHintTexture;  // 底部操作说明
     sf::Sprite sprite;               // 复用同一个精灵来绘制各纹理
+
+    /**
+     * 功能: 由 config 生成全部文字纹理与鼠标命中区（两个构造函数共用）
+     * 参数: 无
+     * 返回: void
+     * 作者: yys
+    **/
+    void build();
 
     /**
      * 功能: 计算第 i 个菜单项的中心 y 坐标（与绘制位置一致）
