@@ -15,6 +15,9 @@ namespace {
     constexpr float SCORE_FONT = 88.f;      // 积分字号（最大，最显眼）
     constexpr float RULE_FONT = 34.f;       // 得分规则字号
 
+    constexpr float LEVEL_FONT = 34.f;      // 关卡进度字号
+    constexpr float LEVEL_Y = 40.f;         // 关卡进度 中心 y（相关信息栏最顶上一行）
+
     constexpr float ENEMY_LABEL_Y = 90.f;   // "敌方坦克" 中心 y
     constexpr float ENEMY_VALUE_Y = 200.f;  // 敌方剩余数量 中心 y
     constexpr float LIFE_LABEL_Y = 400.f;   // "玩家生命" 中心 y
@@ -192,8 +195,22 @@ void Sidebar::drawCentered(sf::RenderTarget& target, const sf::Texture& texture,
     target.draw(sprite);
 }
 
-void Sidebar::draw(sf::RenderTarget& target, int enemyRemaining, int playerHealth, int playerScore) {
+void Sidebar::draw(sf::RenderTarget& target, int enemyRemaining, int playerHealth, int playerScore,
+                   int level, int levelCount) {
     target.draw(background);
+
+    // —— 关卡进度（信息栏最顶上那一行）——
+    //    "敌方坦克"标签中心在 y=90、字号 42，文字顶边约 69；
+    //    这一行中心 40、字号 34，占 23~57，正好挤在它上面不打架
+    if (level > 0 && levelCount > 0) {
+        if (level != renderedLevel) {
+            levelTexture = makeTextTexture(
+                    "第 " + std::to_string(level) + " 关 / 共 " + std::to_string(levelCount) + " 关",
+                    static_cast<unsigned int>(LEVEL_FONT), SCORE_COLOR);
+            renderedLevel = level;
+        }
+        drawCentered(target, levelTexture, LEVEL_Y, sf::Color::White);
+    }
 
     // —— 敌方坦克剩余数量 ——
     drawCentered(target, enemyLabelTexture, ENEMY_LABEL_Y, sf::Color::White);

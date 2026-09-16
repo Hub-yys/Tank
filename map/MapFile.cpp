@@ -166,12 +166,12 @@ MapFile::SaveResult MapFile::save(const std::vector<std::string>& rows, const st
     out.close();
     if (!out) {
         res.ok = false;
-        res.message = "保存失败：写入文件时出错 " + path;
+        res.message = "保存失败";
         return res;
     }
 
     res.path = path;
-    res.message = "保存成功：" + mapName + ".txt 已生成";
+    res.message = "保存成功";
     return res;
 }
 

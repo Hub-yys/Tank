@@ -33,11 +33,14 @@ public:
     /**
      * 功能: 绘制信息栏（场地右边框外侧的整条区域）
      * 参数: target 渲染目标; enemyRemaining 敌方坦克剩余数量;
-     *       playerHealth 玩家生命值; playerScore 玩家积分
+     *       playerHealth 玩家生命值; playerScore 玩家积分;
+     *       level 当前关卡序号（1 起，传 0 表示不显示关卡行）;
+     *       levelCount 关卡总数
      * 返回: void
      * 作者: yys
     **/
-    void draw(sf::RenderTarget& target, int enemyRemaining, int playerHealth, int playerScore);
+    void draw(sf::RenderTarget& target, int enemyRemaining, int playerHealth, int playerScore,
+              int level = 0, int levelCount = 0);
 
 private:
     sf::Texture enemyLabelTexture;   // "敌方坦克"
@@ -50,6 +53,10 @@ private:
 
     std::vector<sf::Texture> digitTextures; // 0~9 字形（白色，绘制时用精灵颜色染色）
     std::vector<sf::Texture> legendTextures; // 得分规则三行文字
+
+    // —— 关卡进度（信息栏最顶部一行）——
+    sf::Texture levelTexture;   // "第 N 关 / 共 M 关"
+    int renderedLevel = -1;     // 上面那张纹理对应的关卡号（变化才重建，GDI+ 渲染不便宜）
 
     sf::RectangleShape background;   // 信息栏底色（比纯黑略亮，和战场区分开）
     sf::RectangleShape separator;    // 得分规则上方的分隔线

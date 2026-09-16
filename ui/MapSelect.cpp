@@ -5,6 +5,7 @@
 #include "common/GameConfig.h"
 #include "map/MapFile.h"
 #include "ui/TextTexture.h"
+#include "ui/ViewUtil.h"
 
 namespace {
 
@@ -170,8 +171,7 @@ bool MapSelect::run(sf::RenderWindow& window, std::string& outName, std::vector<
 
             if (event.type == sf::Event::MouseMoved) {
                 // 悬停选中
-                const sf::Vector2f mouse(static_cast<float>(event.mouseMove.x),
-                                         static_cast<float>(event.mouseMove.y));
+                const sf::Vector2f mouse = ViewUtil::toLogical(window, event.mouseMove.x, event.mouseMove.y);
                 for (int slot = 0; slot < PER_PAGE; ++slot) {
                     const int index = page * PER_PAGE + slot;
                     if (index >= static_cast<int>(entries.size())) break;
@@ -183,7 +183,7 @@ bool MapSelect::run(sf::RenderWindow& window, std::string& outName, std::vector<
             }
 
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-                const sf::Vector2f mouse = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window));
+                const sf::Vector2f mouse = ViewUtil::mousePosition(window);
                 for (int slot = 0; slot < PER_PAGE; ++slot) {
                     const int index = page * PER_PAGE + slot;
                     if (index >= static_cast<int>(entries.size())) break;
@@ -208,6 +208,7 @@ bool MapSelect::run(sf::RenderWindow& window, std::string& outName, std::vector<
             }
         }
 
+        ViewUtil::apply(window); // 逻辑坐标适配
         window.clear(sf::Color(10, 10, 10));
         draw(window);
         window.display();

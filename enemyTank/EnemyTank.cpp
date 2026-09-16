@@ -108,11 +108,30 @@ void EnemyTank::setRandomDirection() {
     enemyTankSprite.setRotation(angle);
 }
 
+void EnemyTank::setMoveSpeed(float speed) {
+    if (speed > 0.f) enemyTankSpeed = speed;
+}
+
+void EnemyTank::setMaxHealth(int hp) {
+    health = (hp > 0) ? hp : 1; // 至少留 1 点，否则一出生就是"已死亡"状态
+}
+
+void EnemyTank::setShootIntervalRange(float minSeconds, float maxSeconds) {
+    shootIntervalMin = (minSeconds > 0.f) ? minSeconds : 0.1f;
+    shootIntervalMax = (maxSeconds > shootIntervalMin) ? maxSeconds : shootIntervalMin;
+    // 首发的等待时间也压到这个区间内，否则调高难度后敌人还是先愣 2 秒才开火
+    if (shootTimer > shootIntervalMax) shootTimer = shootIntervalMax;
+}
+
 bool EnemyTank::shouldShoot(float dateTime) {
     if (!state) return false;
     shootTimer -= dateTime;
     if (shootTimer <= 0.f) {
-        shootTimer = 1.5f + static_cast<float>(rand() % 20) / 10.f;   // 1.5 ~ 3.5 秒发射一颗
+        // 开火间隔在 [shootIntervalMin, shootIntervalMax] 之间随机取（关卡难度可调），
+        // 比固定节奏更像人：不然同屏几个敌人的子弹会排成一排同时飞来
+        const float span = shootIntervalMax - shootIntervalMin;
+        shootTimer = shootIntervalMin +
+                     ((span > 0.f) ? span * static_cast<float>(rand() % 1000) / 1000.f : 0.f);
         return true;
     }
     return false;

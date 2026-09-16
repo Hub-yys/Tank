@@ -20,14 +20,16 @@ public:
 protected:
     sf::Sprite enemyTankSprite; //敌方坦克精灵
     sf::Texture enemyTankTexture; //坦克纹理
-    const float enemyTankSpeed = 500.f; //坦克移动速度
+    float enemyTankSpeed = 500.f; //坦克移动速度（关卡难度可调，故不加 const）
     sf::Vector2f enemyTankPosition = {500.f,700.f}; //坦克的初始位置
     sf::Vector2f enemyTankDirection; //坦克的方向向量
     bool state = false; //敌方坦克的状态 false:死亡 true:存活
     const float scale = 10.f; //放大倍数
     sf::Vector2f scaledSize;  //缓存缩放后的实际尺寸
     float moveTimer = 0.f;    //换方向计时器（随机游走 AI）
-    float shootTimer = 2.f;   //攻击频率
+    float shootTimer = 2.f;   //攻击频率（距离下一次开火还有多少秒）
+    float shootIntervalMin = 1.5f; //开火间隔下限（秒，关卡难度可调）
+    float shootIntervalMax = 3.5f; //开火间隔上限（秒，关卡难度可调）
     int health = 3; //生命值
     TankKind kind = TankKind::Normal; //坦克类型（默认普通，决定击杀得分）
 
@@ -167,6 +169,32 @@ public:
      *作者: yys
     **/
     void setHealth(int reduce);
+
+    /**
+     *功能: 设置移动速度（关卡难度用：越靠后的关卡敌人跑得越快）
+     *参数: speed 速度（像素/秒）
+     *返回: void
+     *作者: yys
+    **/
+    void setMoveSpeed(float speed);
+
+    /**
+     *功能: 设置生命值上限（关卡难度用：越靠后的关卡敌人越抗打）
+     *参数: hp 生命值（玩家每发子弹扣 1，所以 hp 就是"要打几枪"）
+     *返回: void
+     *作者: yys
+    **/
+    void setMaxHealth(int hp);
+
+    /**
+     *功能: 设置射击间隔区间（关卡难度用：越靠后的关卡射得越密）
+     *      shouldShoot 每次开火后在 [minSeconds, maxSeconds] 里随机取下一个间隔，
+     *      所以传区间而不是定值，敌人的开火节奏不会像节拍器一样死板
+     *参数: minSeconds 最短间隔（秒）; maxSeconds 最长间隔（秒）
+     *返回: void
+     *作者: yys
+    **/
+    void setShootIntervalRange(float minSeconds, float maxSeconds);
 
     /**
      *功能: 设置敌方坦克类型（普通/精英/首领，决定击杀得分）

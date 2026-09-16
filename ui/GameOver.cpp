@@ -5,6 +5,7 @@
 
 #include "common/GameConfig.h"
 #include "ui/TextTexture.h"
+#include "ui/ViewUtil.h"
 
 GameOver::GameOver() {
     // —— GAME OVER 图（124×80），放大后居中 ——
@@ -55,6 +56,7 @@ int GameOver::run(sf::RenderWindow& window) {
                 }
             }
         }
+        ViewUtil::apply(window); // 逻辑坐标适配
         draw(window);
         window.display();
     }

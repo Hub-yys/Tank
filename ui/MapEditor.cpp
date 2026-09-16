@@ -6,6 +6,7 @@
 #include "common/GameConfig.h"
 #include "map/MapFile.h"
 #include "ui/TextTexture.h"
+#include "ui/ViewUtil.h"
 
 namespace {
 
@@ -325,7 +326,7 @@ void MapEditor::run(sf::RenderWindow& window) {
                     return; // 返回上一级
                 }
                 if (event.type == sf::Event::MouseButtonPressed) {
-                    const sf::Vector2f mouse = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window));
+                    const sf::Vector2f mouse = ViewUtil::mousePosition(window);
 
                     bool onSidebar = false;
                     for (size_t i = 0; i < palette.size(); ++i) {
@@ -366,8 +367,7 @@ void MapEditor::run(sf::RenderWindow& window) {
                 } else if (event.type == sf::Event::MouseButtonReleased) {
                     painting = false;
                 } else if (event.type == sf::Event::MouseMoved) {
-                    const sf::Vector2f mouse(static_cast<float>(event.mouseMove.x),
-                                             static_cast<float>(event.mouseMove.y));
+                    const sf::Vector2f mouse = ViewUtil::toLogical(window, event.mouseMove.x, event.mouseMove.y);
                     int c = 0;
                     int r = 0;
                     const bool inGrid = cellFromMouse(mouse, c, r);
@@ -383,6 +383,7 @@ void MapEditor::run(sf::RenderWindow& window) {
             }
         }
 
+        ViewUtil::apply(window); // 逻辑坐标适配
         window.clear(sf::Color::Black);
         draw(window);
         window.display();

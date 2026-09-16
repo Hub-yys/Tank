@@ -19,9 +19,20 @@ class Menu {
 
 public:
     // 菜单返回值：START_GAME=开始游戏；MAP_EDITOR=进入地图编辑；
+    // LEVEL_DESIGN=进入关卡设计（给 7 个关卡配地图）；
+    // SETTINGS=进入设置（显示模式 + 游戏音量）；
+    // LOAD_GAME=加载游戏（挑一条存档，从存档那一关接着打）；
     // EXIT=退出（主菜单里=退出程序，二级菜单里=返回上一级）；
     // NONE 只用于菜单项自身标记"功能暂未开放"，不会作为 run() 的返回值
-    enum Action { EXIT = -1, NONE = -2, START_GAME = 0, MAP_EDITOR = 1 };
+    enum Action {
+        EXIT = -1,
+        NONE = -2,
+        START_GAME = 0,
+        MAP_EDITOR = 1,
+        LEVEL_DESIGN = 2,
+        SETTINGS = 3,
+        LOAD_GAME = 4
+    };
 
     // 菜单项：显示文本 + 选中后返回的动作值
     struct Item {
@@ -34,11 +45,15 @@ public:
         std::string title = "坦克大战";
         std::string subtitle = "TANK WAR";
         std::string controlHint = "↑↓ / W S 选择    鼠标悬停选中    回车 / 空格 / 左键 确认    Esc 退出";
+        // Esc 要不要顺手把窗口关掉、退出程序。
+        // 主菜单用默认的 true；游戏内的「暂停」菜单必须设成 false ——
+        // 那里 Esc 表示"继续游戏"，关窗口就成了误退出
+        bool closeOnEscape = true;
         std::vector<Item> items;
     };
 
     /**
-     * 功能: 构造默认主菜单（开始游戏 / 继续游戏 / 地图编辑 / 关卡设计 /
+     * 功能: 构造默认主菜单（开始游戏 / 加载游戏 / 地图编辑 / 关卡设计 /
      *       操作说明 / 设置 / 退出游戏）
      * 参数: 无
      * 返回: 无

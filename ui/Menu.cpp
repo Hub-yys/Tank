@@ -3,8 +3,10 @@
 #include <iostream>
 #include <SFML/Window.hpp> // sf::Mouse（鼠标悬停/点击检测）
 
+#include "audio/Audio.h"
 #include "common/GameConfig.h"
 #include "ui/TextTexture.h"
+#include "ui/ViewUtil.h"
 
 
 // 菜单项纵向布局参数：首项中心 30% 高，间距 7% 高（与 draw 保持一致）
@@ -21,14 +23,14 @@ Menu::Config Menu::mainMenuConfig() {
     cfg.title = "坦克大战";
     cfg.subtitle = "TANK WAR";
     cfg.controlHint = "↑↓ / W S 选择    鼠标悬停选中    回车 / 空格 / 左键 确认    Esc 退出";
-    // 除"开始游戏""地图编辑""退出游戏"外，其余功能暂未开放
+    // 除"开始游戏""加载游戏""地图编辑""关卡设计""设置""退出游戏"外，其余功能暂未开放
     cfg.items = {
             {"开始游戏", START_GAME},
-            {"继续游戏", NONE},
+            {"加载游戏", LOAD_GAME},
             {"地图编辑", MAP_EDITOR},
-            {"关卡设计", NONE},
+            {"关卡设计", LEVEL_DESIGN},
             {"操作说明", NONE},
-            {"设置",     NONE},
+            {"设置",     SETTINGS},
             {"退出游戏", EXIT},
     };
     return cfg;
@@ -97,23 +99,29 @@ int Menu::run(sf::RenderWindow& window) {
                     selectedIndex = (selectedIndex + 1) % static_cast<int>(config.items.size());
                 } else if (event.key.code == sf::Keyboard::Enter || event.key.code == sf::Keyboard::Space) {
                     if (config.items[selectedIndex].action != NONE) {
+                        Audio::instance().play(Audio::Click);
                         return config.items[selectedIndex].action; // 已实现的功能
                     }
                     // 未开放功能：显示提示，不退出菜单
                     hintText = "「" + config.items[selectedIndex].text + "」功能暂未开放";
                     hintTimer = 1.5f;
                 } else if (event.key.code == sf::Keyboard::Escape) {
-                    window.close();
+                    // closeOnEscape=false 的菜单（游戏内的「暂停」）用 Esc 表示"继续游戏"，
+                    // 这里只把 EXIT 交回去，关不关窗口由调用方决定
+                    if (config.closeOnEscape) window.close();
                     return EXIT;
                 }
             }
             // 左键点击：命中哪个菜单项就确认哪个
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-                const sf::Vector2f m = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window));
+                const sf::Vector2f m = ViewUtil::mousePosition(window); // 逻辑坐标（全屏下也不会点偏）
                 for (size_t i = 0; i < itemHitRects.size(); ++i) {
                     if (itemHitRects[i].contains(m)) {
                         selectedIndex = static_cast<int>(i);
-                        if (config.items[i].action != NONE) return config.items[i].action;
+                        if (config.items[i].action != NONE) {
+                            Audio::instance().play(Audio::Click);
+                            return config.items[i].action;
+                        }
                         hintText = "「" + config.items[i].text + "」功能暂未开放";
                         hintTimer = 1.5f;
                         break;
@@ -124,7 +132,7 @@ int Menu::run(sf::RenderWindow& window) {
 
         // —— 鼠标悬停选中：鼠标移到某个菜单项上即切换选中 ——
         {
-            const sf::Vector2f m = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window));
+            const sf::Vector2f m = ViewUtil::mousePosition(window); // 逻辑坐标
             for (size_t i = 0; i < itemHitRects.size(); ++i) {
                 if (itemHitRects[i].contains(m)) {
                     if (static_cast<int>(i) != selectedIndex) selectedIndex = static_cast<int>(i);
@@ -139,6 +147,7 @@ int Menu::run(sf::RenderWindow& window) {
             renderedHintText = hintText;
         }
 
+        ViewUtil::apply(window);        // 逻辑坐标适配（窗口/全屏切换后自动跟上）
         window.clear(sf::Color::Black); // 纯黑背景，极简风格
         draw(window);
         window.display();

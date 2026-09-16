@@ -8,7 +8,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(SFML_DIR "D:/C++ Repository/SFML-2.6.1/lib/cmake/SFML")
 
 # 查找 SFML
-find_package(SFML REQUIRED COMPONENTS graphics window system)
+find_package(SFML REQUIRED COMPONENTS graphics window system audio)
 
 # 添加你的可执行文件
 add_executable(${PROJECT_NAME} main.cpp
@@ -41,12 +41,30 @@ add_executable(${PROJECT_NAME} main.cpp
         ui/MapSelect.h
         ui/TextTexture.cpp
         ui/TextTexture.h
+        ui/Victory.cpp
+        ui/Victory.h
+        ui/LevelDesign.cpp
+        ui/LevelDesign.h
+        ui/SettingsScreen.cpp
+        ui/SettingsScreen.h
+        ui/ViewUtil.cpp
+        ui/ViewUtil.h
+        level/Level.cpp
+        level/Level.h
+        setting/Settings.cpp
+        setting/Settings.h
+        audio/Audio.cpp
+        audio/Audio.h
+        save/SaveGame.cpp
+        save/SaveGame.h
+        ui/LoadGame.cpp
+        ui/LoadGame.h
 ) # 将 main.cpp 替换为你的源文件
 
 # 链接 SFML 库，例如 SFML::Graphics 会自动包含 window 和 system 库
 # gdiplus：菜单中文文字用 Windows GDI+ 渲染（SFML 渲染中文字形有缺陷，
 # 无论 2.6 还是 3.1 在本机都显示方块，GDI+ 是可靠方案）
-target_link_libraries(${PROJECT_NAME} PRIVATE sfml-graphics sfml-window sfml-system gdiplus)
+target_link_libraries(${PROJECT_NAME} PRIVATE sfml-graphics sfml-window sfml-system sfml-audio gdiplus)
 
 # 把项目根目录加入头文件搜索路径，使各子目录里的 #include "common/xxx.h" 都能找到
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR})
