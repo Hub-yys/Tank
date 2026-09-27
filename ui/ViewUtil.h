@@ -7,7 +7,7 @@
  * 功能: 逻辑坐标与窗口像素之间的适配层。
  *
  *       所有界面都是按**固定逻辑尺寸**（GameConfig::WINDOW_WIDTH ×
- *       WINDOW_HEIGHT = 2300×1320）写死坐标来绘制的。窗口切换到全屏后
+ *       WINDOW_HEIGHT = 2250×1320）写死坐标来绘制的。窗口切换到全屏后
  *       实际分辨率会变成屏幕分辨率（本机 3072×1920），两者不成比例，
  *       于是这里给一个"等比缩放 + 居中"的 view，多出来的边留黑边
  *       （letterbox）。这样同一套界面代码在窗口 / 全屏下都正确，
@@ -23,7 +23,7 @@ namespace ViewUtil {
     /**
      * 功能: 按窗口当前尺寸算出"等比缩放 + 居中"的 view
      * 参数: windowSize 窗口的像素尺寸
-     * 返回: sf::View 逻辑坐标 (0,0,2300,1320) 对应的视图
+     * 返回: sf::View 逻辑坐标 (0,0,WINDOW_WIDTH,WINDOW_HEIGHT) 对应的视图
      * 作者: yys
     **/
     sf::View gameView(const sf::Vector2u& windowSize);

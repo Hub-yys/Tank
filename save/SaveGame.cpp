@@ -6,6 +6,7 @@
 #include <fstream>
 
 #include "level/Level.h"
+#include "common/GamePaths.h"
 
 namespace {
 
@@ -20,17 +21,9 @@ namespace {
         return s.substr(b, e - b + 1);
     }
 
-    // 项目根目录（带结尾 '/'）。找不到就返回空串，退化成相对路径
-    // （与 setting/Settings.cpp 的做法一致：CLion 运行时工作目录是构建目录，
-    //   用相对路径会把存档写到 build/bin 里去）
+    // 资源根目录（开发态是项目根，安装后是安装目录）—— 存档跟着它走
     std::string projectRoot() {
-        namespace fs = std::filesystem;
-        std::error_code ec;
-        const fs::path root("D:/CLionProject/Tank");
-        if (fs::is_directory(root, ec)) {
-            return root.generic_string() + "/";
-        }
-        return "";
+        return GamePaths::root();
     }
 
     // 当前本地时刻

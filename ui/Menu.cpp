@@ -5,14 +5,37 @@
 
 #include "audio/Audio.h"
 #include "common/GameConfig.h"
+#include "common/GamePaths.h"
 #include "ui/TextTexture.h"
 #include "ui/ViewUtil.h"
 
 
-// 菜单项纵向布局参数：首项中心 30% 高，间距 7% 高（与 draw 保持一致）
-static float itemFirstY() { return GameConfig::WINDOW_HEIGHT * 0.30f; }
-static float itemStepY() { return GameConfig::WINDOW_HEIGHT * 0.07f; }
+// 菜单项水平位置（所有菜单都是居中一列）
 static float itemCenterX() { return GameConfig::WINDOW_WIDTH / 2.f; }
+
+// 加载一张开始界面用的图（路径相对资源根）。失败就留空纹理，
+// 绘制那边会自动跳过背景 / 退回文字标题，不至于开不了游戏
+static void loadArt(sf::Texture& texture, const std::string& relPath) {
+    if (relPath.empty()) return;
+    const std::string full = GamePaths::resolve(relPath);
+    if (!texture.loadFromFile(full)) {
+        std::cerr << "开始界面图片加载失败: " << full << std::endl;
+    }
+}
+
+bool Menu::hasTitleArt() const {
+    return titleArtTexture.getSize().x > 0;
+}
+
+// 标题换成插画后整块内容要往下让：首项 30% → 47%，间距 7% → 6.2%
+// （7 个菜单项时底边落在 84% 高，离底部提示还留着空档）
+float Menu::itemFirstY() const {
+    return GameConfig::WINDOW_HEIGHT * (hasTitleArt() ? 0.47f : 0.30f);
+}
+
+float Menu::itemStepY() const {
+    return GameConfig::WINDOW_HEIGHT * (hasTitleArt() ? 0.062f : 0.07f);
+}
 
 float Menu::getItemCenterY(size_t i) const {
     return itemFirstY() + static_cast<float>(i) * itemStepY();
@@ -20,7 +43,9 @@ float Menu::getItemCenterY(size_t i) const {
 
 Menu::Config Menu::mainMenuConfig() {
     Config cfg;
-    cfg.title = "坦克大战";
+    cfg.title = "坦克大战";                       // 仅作图片加载失败时的兜底
+    cfg.backgroundImage = "img/ui/menu-bg.png";    // 夜空 + 城墙剪影
+    cfg.titleImage = "img/ui/menu-title.png";      // 三辆坦克对峙的像素插画
     cfg.subtitle = "TANK WAR";
     cfg.controlHint = "↑↓ / W S 选择    鼠标悬停选中    回车 / 空格 / 左键 确认    Esc 退出";
     // 除"开始游戏""加载游戏""地图编辑""关卡设计""设置""退出游戏"外，其余功能暂未开放
@@ -29,7 +54,7 @@ Menu::Config Menu::mainMenuConfig() {
             {"加载游戏", LOAD_GAME},
             {"地图编辑", MAP_EDITOR},
             {"关卡设计", LEVEL_DESIGN},
-            {"操作说明", NONE},
+            {"操作说明", HELP},
             {"设置",     SETTINGS},
             {"退出游戏", EXIT},
     };
@@ -45,7 +70,12 @@ Menu::Menu(Config cfg) : config(std::move(cfg)) {
 
 void Menu::build() {
     // —— 大标题：红色，致敬经典坦克大战标题风格（黑底红字）——
+    //    配了插画时这张文字纹理只是兜底，绘制时不会用到
     titleTexture = makeTextTexture(config.title, 130, sf::Color(232, 60, 50));
+
+    // —— 开始界面美术：整屏背景 + 标题插画（由 tools/make_menu_art.py 生成）——
+    loadArt(backgroundTexture, config.backgroundImage);
+    loadArt(titleArtTexture, config.titleImage);
 
     // —— 英文副标题 ——
     subtitleTexture = makeTextTexture(config.subtitle, 36, sf::Color(180, 180, 180));
@@ -158,8 +188,23 @@ int Menu::run(sf::RenderWindow& window) {
 void Menu::draw(sf::RenderWindow& window) {
     const float cx = GameConfig::WINDOW_WIDTH / 2.f;
 
-    drawCentered(window, titleTexture, cx, GameConfig::WINDOW_HEIGHT * 0.14f);
-    drawCentered(window, subtitleTexture, cx, GameConfig::WINDOW_HEIGHT * 0.21f);
+    // —— 整屏背景（配了才画；按逻辑尺寸铺满。底图是照旧的 2300×1320 画的，
+    //     现在的逻辑尺寸是 2250×1320，横向压掉 2%，肉眼看不出来）——
+    if (backgroundTexture.getSize().x > 0 && backgroundTexture.getSize().y > 0) {
+        sf::Sprite bg(backgroundTexture);
+        bg.setScale(GameConfig::WINDOW_WIDTH / static_cast<float>(backgroundTexture.getSize().x),
+                    GameConfig::WINDOW_HEIGHT / static_cast<float>(backgroundTexture.getSize().y));
+        window.draw(bg);
+    }
+
+    // —— 标题：有插画就用插画，否则退回那行红字 ——
+    if (hasTitleArt()) {
+        drawCentered(window, titleArtTexture, cx, GameConfig::WINDOW_HEIGHT * 0.19f);
+        drawCentered(window, subtitleTexture, cx, GameConfig::WINDOW_HEIGHT * 0.395f);
+    } else {
+        drawCentered(window, titleTexture, cx, GameConfig::WINDOW_HEIGHT * 0.14f);
+        drawCentered(window, subtitleTexture, cx, GameConfig::WINDOW_HEIGHT * 0.21f);
+    }
 
     // —— 菜单项：选中项用红色纹理（带 ">" 前缀），未选中用白色纹理 ——
     for (size_t i = 0; i < itemTextures.size(); ++i) {
@@ -173,7 +218,7 @@ void Menu::draw(sf::RenderWindow& window) {
         drawCentered(window, hintTexture, cx, GameConfig::WINDOW_HEIGHT - 90.f);
     }
 
-    drawCentered(window, controlHintTexture, cx, GameConfig::WINDOW_HEIGHT - 40.f);
+    drawCentered(window, controlHintTexture, cx, GameConfig::WINDOW_HEIGHT - 74.f);
 }
 
 void Menu::drawCentered(sf::RenderWindow& window, const sf::Texture& texture, float centerX, float centerY) {

@@ -12,7 +12,7 @@ namespace {
     constexpr float CARD_W = 480.f;
     constexpr float CARD_H = 420.f;
     constexpr float THUMB_W = 480.f;
-    constexpr float THUMB_H = 320.f;   // 1950:1300 = 3:2，与卡片宽高一致
+    constexpr float THUMB_H = 320.f;   // ≈3:2 卡片版面（地图本身 19×13 ≈ 1.46:1，拉伸形变 <3%）
     constexpr float CARD_GAP_X = 40.f;
     constexpr float CARD_GAP_Y = 60.f;
     constexpr float CARDS_TOP = 250.f;

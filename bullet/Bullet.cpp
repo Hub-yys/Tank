@@ -117,6 +117,14 @@ sf::Vector2f Bullet::getBulletDirection() {
     return this->bulletDirection;
 }
 
+void Bullet::setDamage(int dmg) {
+    damage = (dmg < 0) ? 0 : dmg;
+}
+
+int Bullet::getDamage() const {
+    return damage;
+}
+
 void Bullet::destroy() {
     this->state = false;
 }

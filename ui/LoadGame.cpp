@@ -14,7 +14,6 @@ namespace {
     const sf::Color TITLE_COLOR(232, 60, 50);   // 大标题红
     const sf::Color ITEM_COLOR(222, 222, 222);  // 条目文字
     const sf::Color SELECT_COLOR(255, 215, 90); // 选中高亮金黄
-    const sf::Color HINT_COLOR(200, 200, 200);
     const sf::Color DIM_COLOR(130, 130, 130);
     const sf::Color BUTTON_TEXT(20, 20, 20);    // 金色按钮上的深色字
 
@@ -50,7 +49,6 @@ int LoadGame::rowAt(const sf::Vector2f& point) const {
 
 LoadGame::LoadGame() {
     titleTexture = makeTextTexture("加载游戏", 62, TITLE_COLOR);
-    hintTexture = makeTextTexture("选一条存档，按回车或点「加载」从那一关继续打", 32, HINT_COLOR);
     footerTexture = makeTextTexture(
             "↑↓ / W S / 滚轮 选存档     回车 / 左键 加载     Delete 删除选中     Esc 返回主菜单",
             30, DIM_COLOR);
@@ -69,9 +67,8 @@ LoadGame::LoadGame() {
     reloadSlots();
 
     // —— 静态装饰 ——
+    //   不描边：外框那条灰线是多余的（用户要求去掉），只留一层很淡的底色圈出列表区域
     listBg.setFillColor(sf::Color(18, 18, 18, 235));
-    listBg.setOutlineThickness(2.f);
-    listBg.setOutlineColor(sf::Color(60, 60, 60));
 
     rowBg.setFillColor(sf::Color(26, 26, 26, 220));
 
@@ -321,7 +318,6 @@ void LoadGame::draw(sf::RenderWindow& window) {
     const float winH = GameConfig::WINDOW_HEIGHT;
 
     drawText(window, titleTexture, winW / 2.f, 76.f);
-    drawText(window, hintTexture, winW / 2.f, 150.f);
     drawText(window, footerTexture, winW / 2.f, winH - 46.f);
 
     // —— 一条存档都没有：只显示提示 ——
@@ -409,7 +405,7 @@ void LoadGame::draw(sf::RenderWindow& window) {
     thumbFrame.setPosition(THUMB_X, THUMB_Y);
     window.draw(thumbFrame);
 
-    // 缩略图上方的标题：关卡 N · 时间（只在选中项变化时重建）
+    // 缩略图下方的标题：关卡 N · 时间（只在选中项变化时重建）
     const std::string key = std::to_string(curLevel) + "|" + slots[static_cast<size_t>(cursor)].timeText;
     if (renderedPreviewKey != key) {
         previewTitleTexture = makeTextTexture(
@@ -417,7 +413,7 @@ void LoadGame::draw(sf::RenderWindow& window) {
                 46, SELECT_COLOR);
         renderedPreviewKey = key;
     }
-    drawText(window, previewTitleTexture, THUMB_X + THUMB_W / 2.f, THUMB_Y - 56.f);
+    drawText(window, previewTitleTexture, THUMB_X + THUMB_W / 2.f, THUMB_Y + THUMB_H + 46.f);
 
     // —— 两个按钮（鼠标悬停变色）——
     const sf::Vector2f mouse = ViewUtil::mousePosition(window);

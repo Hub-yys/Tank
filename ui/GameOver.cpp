@@ -6,10 +6,11 @@
 #include "common/GameConfig.h"
 #include "ui/TextTexture.h"
 #include "ui/ViewUtil.h"
+#include "common/GamePaths.h"
 
 GameOver::GameOver() {
     // —— GAME OVER 图（124×80），放大后居中 ——
-    if (overTexture.loadFromFile("D:/CLionProject/Tank/img/ui/gameoverBig.png")) {
+    if (overTexture.loadFromFile(GamePaths::resolve("img/ui/gameoverBig.png"))) {
         overTexture.setSmooth(false); // 像素风，不插值
         overSprite.setTexture(overTexture);
         const float scale = 5.f; // 124×80 → 620×400

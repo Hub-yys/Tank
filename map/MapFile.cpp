@@ -5,6 +5,7 @@
 #include <fstream>
 
 #include "common/GameConfig.h"
+#include "common/GamePaths.h"
 
 namespace {
 
@@ -54,7 +55,7 @@ namespace {
 std::string MapFile::directory() {
     namespace fs = std::filesystem;
     std::error_code ec;
-    const fs::path projectDir("D:/CLionProject/Tank/map");
+    const fs::path projectDir(GamePaths::resolve("map"));
     if (fs::is_directory(projectDir, ec)) {
         return projectDir.generic_string() + "/";
     }
@@ -91,7 +92,12 @@ std::vector<std::string> MapFile::normalize(const std::vector<std::string>& rows
     return out;
 }
 
-MapFile::SaveResult MapFile::validate(const std::vector<std::string>& rows, const std::string& name) {
+std::string MapFile::trimName(const std::string& raw) {
+    return trim(raw);
+}
+
+MapFile::SaveResult MapFile::validate(const std::vector<std::string>& rows, const std::string& name,
+                                      bool allowOverwrite) {
     SaveResult res;
 
     const std::string mapName = trim(name);
@@ -103,8 +109,12 @@ MapFile::SaveResult MapFile::validate(const std::vector<std::string>& rows, cons
         res.message = "保存失败：地图名不能包含 \\ / : * ? \" < > | 这些字符";
         return res;
     }
-    if (exists(mapName)) {
-        res.message = "保存失败：地图名「" + mapName + "」已存在，请换一个名字";
+    // 同名判定要区分「改自己的图」和「新建」：
+    //   修改已有地图时（allowOverwrite）覆盖它是正常操作，不该拦；
+    //   新建/另存为时撞上别人的名字才要拦，免得手滑把已有地图覆盖掉。
+    if (!allowOverwrite && exists(mapName)) {
+        res.message = "保存失败：地图名「" + mapName + "」已存在，请换一个名字"
+                      "（想覆盖它请从「修改地图」里打开）";
         return res;
     }
 
@@ -143,8 +153,9 @@ MapFile::SaveResult MapFile::validate(const std::vector<std::string>& rows, cons
     return res;
 }
 
-MapFile::SaveResult MapFile::save(const std::vector<std::string>& rows, const std::string& name) {
-    SaveResult res = validate(rows, name);
+MapFile::SaveResult MapFile::save(const std::vector<std::string>& rows, const std::string& name,
+                                  bool allowOverwrite) {
+    SaveResult res = validate(rows, name, allowOverwrite);
     if (!res.ok) return res;
 
     const std::string mapName = trim(name);
@@ -171,7 +182,7 @@ MapFile::SaveResult MapFile::save(const std::vector<std::string>& rows, const st
     }
 
     res.path = path;
-    res.message = "保存成功";
+    res.message = "保存成功：「" + mapName + "」";
     return res;
 }
 

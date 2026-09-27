@@ -22,10 +22,16 @@ add_executable(${PROJECT_NAME} main.cpp
         explosion/Explosion.h
         enemyTank/NormalTank.cpp
         enemyTank/NormalTank.h
+        enemyTank/EliteTank.cpp
+        enemyTank/SuperTank.cpp
+        enemyTank/EliteTank.h
         common/GameConfig.h
+        common/GamePaths.cpp
+        common/GamePaths.h
         map/Map.cpp
         map/Map.h
         map/MapFile.cpp
+        prop/Prop.cpp
         map/MapFile.h
         ui/Menu.cpp
         ui/Menu.h
@@ -47,6 +53,10 @@ add_executable(${PROJECT_NAME} main.cpp
         ui/LevelDesign.h
         ui/SettingsScreen.cpp
         ui/SettingsScreen.h
+        ui/HelpScreen.cpp
+        ui/HelpScreen.h
+        ui/Shop.cpp
+        ui/Shop.h
         ui/ViewUtil.cpp
         ui/ViewUtil.h
         level/Level.cpp

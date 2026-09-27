@@ -4,6 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include <string>
 
+#include "common/GameConfig.h"
 #include "setting/Settings.h"
 
 /**
@@ -40,9 +41,10 @@ public:
     int run(sf::RenderWindow& window);
 
 private:
-    // —— 内容区布局（逻辑坐标 2300×1320，水平居中，宽 970）——
-    static constexpr float CONTENT_X = 665.f;
+    // —— 内容区布局（逻辑坐标 WINDOW_WIDTH×WINDOW_HEIGHT，水平居中，宽 970）——
+    // 左边界由窗口逻辑宽度算出来，改地图/窗口尺寸时它会自动重新居中
     static constexpr float CONTENT_W = 970.f;
+    static constexpr float CONTENT_X = (static_cast<float>(GameConfig::WINDOW_WIDTH) - CONTENT_W) / 2.f;
     static constexpr float CONTENT_RIGHT = CONTENT_X + CONTENT_W;
 
     // —— 显示模式那一行 ——

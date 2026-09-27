@@ -8,7 +8,8 @@
 /**
  * 功能: 地图文件的读写与校验（地图编辑功能用）。
  *
- *       文件格式：纯文本，10 行 × 15 列，每行 15 个字符（多余的字符忽略）：
+ *       文件格式：纯文本，13 行 × 19 列（= GameConfig::MAP_ROWS × MAP_COLS），
+ *       每行 19 个字符（多余的字符忽略）：
  *         '.' 空地    'W' 砖墙    'S' 石头    'G' 草地
  *         'R' 河流    'I' 冰面    'C' 基地老巢
  *         'P' 玩家出生点（固定写在基地左侧 2 格，保存时自动生成）
@@ -40,7 +41,7 @@ namespace MapFile {
     std::string directory();
 
     /**
-     * 功能: 生成一张空白地图（10 行 × 15 列，全部为 '.'）
+     * 功能: 生成一张空白地图（ROWS 行 × COLS 列，当前 13 × 19，全部为 '.'）
      * 参数: 无
      * 返回: std::vector<std::string> 地图文本行
      * 作者: yys
@@ -63,7 +64,8 @@ namespace MapFile {
      * 返回: SaveResult ok=false 时 message 是失败原因
      * 作者: yys
     **/
-    SaveResult validate(const std::vector<std::string>& rows, const std::string& name);
+    SaveResult validate(const std::vector<std::string>& rows, const std::string& name,
+                        bool allowOverwrite = false);
 
     /**
      * 功能: 保存地图：先 validate，再 normalize，最后写到 map/<name>.txt
@@ -71,7 +73,16 @@ namespace MapFile {
      * 返回: SaveResult ok=true 时 message 为成功提示、path 为文件路径
      * 作者: yys
     **/
-    SaveResult save(const std::vector<std::string>& rows, const std::string& name);
+    SaveResult save(const std::vector<std::string>& rows, const std::string& name,
+                    bool allowOverwrite = false);
+
+    /**
+     * 功能: 把地图名规范化（去掉首尾空白），供调用方比较「改的是不是同一张图」
+     * 参数: raw 原始输入
+     * 返回: std::string 去掉首尾空白后的名字
+     * 作者: yys
+    **/
+    std::string trimName(const std::string& raw);
 
     /**
      * 功能: 列出地图目录下所有 .txt（按地图名排序）
@@ -92,7 +103,7 @@ namespace MapFile {
     /**
      * 功能: 地图名是否已存在（map/<name>.txt）
      * 参数: name 地图名
-     * 返回: bool true=已存在（不能再用这个名字保存）
+     * 返回: bool true=已存在（新建时不能再用这个名字；修改自己的图时允许覆盖）
      * 作者: yys
     **/
     bool exists(const std::string& name);

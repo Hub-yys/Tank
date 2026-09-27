@@ -131,3 +131,22 @@ makeNoiseBurst(时长, 衰减系数, 低通截止频率, 噪声量, 增益)
 
 砖墙可被子弹打掉（每块两发）；石头 / 基地只阻挡不破坏；水挡坦克不挡子弹；
 草和冰两者都不挡。第 0 行是敌方出生行，最后一行放基地。
+
+## 打包成安装包
+
+```bat
+package.bat              :: 双击即可：Release 编译 → 组装 → 出 dist\TankSetup-1.0.0.exe
+package.bat 1.2.0        :: 指定版本号
+```
+
+生成的安装包双击就能装，默认装到 `%LOCALAPPDATA%\Programs\Tank`（**不需要管理员权限**），
+安装时创建桌面 / 开始菜单快捷方式，并在「程序和功能」里登记卸载项。
+
+细节：
+- 优先用 **Inno Setup** 生成安装程序；没装则自动退回 Windows 自带的 **IExpress**（零依赖、界面朴素些）。想要带向导的安装界面就装一个 [Inno Setup](https://jrsoftware.org/isdl.php)，
+  脚本会自动识别，不用改任何东西。
+- Release 构建独立放在 `cmake-build-release/`，exe 以 `-static-libgcc -static-libstdc++` 链接；
+  `libstdc++-6.dll` 打包前会 strip 一次（25 MB → 2 MB），最终安装包 4~5 MB。
+- 资源路径在运行期自动定位（`common/GamePaths.*`：找 exe 旁边的 `img/`，找不到就往上一级找），
+  所以开发态（`cmake-build-debug/bin/`）和安装后都能正常读图片 / 音频 / 地图，
+  换台机器、换个安装目录都不用改代码。

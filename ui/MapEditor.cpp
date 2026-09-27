@@ -6,6 +6,7 @@
 #include "common/GameConfig.h"
 #include "map/MapFile.h"
 #include "ui/TextTexture.h"
+#include "common/GamePaths.h"
 #include "ui/ViewUtil.h"
 
 namespace {
@@ -35,7 +36,7 @@ namespace {
             std::ifstream f(p, std::ios::binary);
             return f.good();
         };
-        const std::string base = "D:/CLionProject/Tank/";
+        const std::string base = GamePaths::root();
         if (readable(base + path) && tex.loadFromFile(base + path)) return true;
         return readable(path) && tex.loadFromFile(path);
     }
@@ -176,13 +177,14 @@ void MapEditor::buildUi() {
 
 void MapEditor::loadFrom(const std::vector<std::string>& rows, const std::string& mapName) {
     canvas.applyLayout(rows);
-    // 规则规定已存在的地图名不能保存，所以修改已有地图时预填一个"-副本"的新名字，
-    // 直接回车即可另存为新地图；想改名也可以自己删掉重打
-    inputName = mapName.empty() ? "" : (mapName + "-副本");
+    // 直接沿用原名 —— 改完就能覆盖保存回这张图，不会平白多出一张"-副本"。
+    // 想另存为别的名字，把输入框里的名字改掉即可（那时会走「不许撞名」的检查）。
+    inputName = mapName;
+    sourceName = mapName;
     renderedInputName.clear();
     mode = Mode::Message;
     reopenNaming = false;
-    toast.show("打开成功：已载入「" + mapName + "」，可以开始修改", true);
+    toast.show("打开成功：已载入「" + mapName + "」，保存将覆盖这张地图", true);
 }
 
 sf::FloatRect MapEditor::paletteRowRect(size_t i) const {
@@ -233,11 +235,17 @@ void MapEditor::paint(int c, int r) {
 }
 
 void MapEditor::saveMap() {
-    const MapFile::SaveResult res = MapFile::save(canvas.toLayout(), inputName);
+    // 输入框里的名字和打开时那张图一致 → 覆盖它自己（正常「修改」）；
+    // 否则（新建、另存为、改了名字）一律不许撞已有地图。
+    const std::string name = MapFile::trimName(inputName);
+    const bool overwrite = !sourceName.empty() && name == sourceName;
+    const MapFile::SaveResult res = MapFile::save(canvas.toLayout(), inputName, overwrite);
     if (res.ok) {
         // 保存成功后画布同步成文件里的实际内容：第 1 行被清空，
         // 玩家出生点占据的那一格也被清掉（避免"界面和文件不一致"）
         canvas.applyLayout(MapFile::normalize(canvas.toLayout()));
+        // 另存为别的名字之后，后续保存就认新名字
+        sourceName = name;
         reopenNaming = false;
     } else {
         reopenNaming = true; // 失败后关掉提示会回到命名框，名字保留着继续改

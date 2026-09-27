@@ -2,6 +2,8 @@
 #define BULLET_H
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics.hpp>
+#include "common/GameConfig.h"
+#include "common/GamePaths.h"
 
 
 class Tank;
@@ -9,13 +11,14 @@ class Tank;
 class Bullet {
 private:
     float bulletSpeed = 1000.f; //子弹的移动速度
-    std::string bulletPath = "D:/CLionProject/Tank/img/bullet/bullet.png"; //子弹图片的绝对路径
+    std::string bulletPath = GamePaths::resolve("img/bullet/bullet.png"); //子弹图片路径
     sf::Sprite bulletSprite; //子弹精灵
     sf::Texture bulletTexture; //子弹纹理
     sf::Vector2f bulletPosition; //子弹的位置
     sf::Vector2f bulletDirection; //子弹的方向向量
     bool state = false; //子弹的状态 false:死亡 true:存活
-    float scale = 3.f; //放大倍数
+    int damage = 1;      // 这一发的攻击力（受伤 = 攻击 - 目标防御，最低掉 1）
+    float scale = 3.f * GameConfig::ART_SCALE; //放大倍数（随格子尺寸同步缩小）
     // sf::Vector2f scaledSize;  //缓存缩放后的实际尺寸
 
 public:
@@ -131,6 +134,22 @@ public:
      *作者: yys
     **/
     void destroy();
+
+    /**
+     *功能: 设置这一发的攻击力（开火方的攻击力）
+     *参数: dmg 攻击力
+     *返回: void
+     *作者: yys
+    **/
+    void setDamage(int dmg);
+
+    /**
+     *功能: 获取这一发的攻击力
+     *参数: 无
+     *返回: int 攻击力
+     *作者: yys
+    **/
+    int getDamage() const;
 
     /**
      *功能: 获取子弹的存活状态

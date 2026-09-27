@@ -56,7 +56,7 @@ private:
     static constexpr float ITEM_H = 158.f;
     static constexpr int   MAX_VISIBLE = 5;      // 列表固定显示这么多行，多的滚动
 
-    // —— 行内的小缩略图（3:2，与地图本身同比例）——
+    // —— 行内的小缩略图（≈3:2 版面；地图本身 19×13 ≈ 1.46:1，拉伸形变 <3%）——
     static constexpr float ROW_THUMB_W = 200.f;
     static constexpr float ROW_THUMB_H = 133.f;
 
@@ -64,7 +64,7 @@ private:
     static constexpr float THUMB_W = 960.f;
     static constexpr float THUMB_H = 640.f;
     static constexpr float THUMB_X = 1110.f;
-    static constexpr float THUMB_Y = 380.f;
+    static constexpr float THUMB_Y = 330.f;   // 上移 50，给图下方的「关卡 N · 时间」留位置
 
     // —— 底部两个按钮 ——
     static constexpr float BUTTON_W = 380.f;
@@ -88,7 +88,6 @@ private:
     float confirmTimer = 0.f;     // 删除确认的剩余有效时间（秒）
 
     sf::Texture titleTexture;     // "加载游戏"
-    sf::Texture hintTexture;      // 顶部说明
     sf::Texture footerTexture;    // 底部操作提示
     sf::Texture emptyTexture;     // 一条存档都没有时的提示
     sf::Texture confirmTexture;   // "再按一次确认删除"
